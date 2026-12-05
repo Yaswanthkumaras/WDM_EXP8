@@ -1,5 +1,6 @@
 ### EX8 Web Scraping On E-commerce platform using BeautifulSoup
-### DATE: 
+### Name: YASWANTH KUMAR AS
+### Register number: 212224230310
 ### AIM: To perform Web Scraping on Amazon using (beautifulsoup) Python.
 ### Description: 
 <div align = "justify">
@@ -26,54 +27,59 @@ One can search, navigate, and modify data using a parser. It’s versatile and s
 
 ### Program:
 ```PYTHON
-import requests
+
 from bs4 import BeautifulSoup
-import re
+import requests
 import matplotlib.pyplot as plt
 
-def convert_price_to_float(price):
-    # Remove currency symbols and commas, and then convert to float
-    price = re.sub(r'[^\d.]', '', price)  # Remove non-digit characters except '.'
-    return float(price) if price else 0.0
+query = input("Enter product to search: ").lower()
 
-def get_amazon_products(search_query):
-    base_url = 'https://www.amazon.in'
-    headers = {
-        'User-Agent': 'Your User Agent'  # Add your User Agent here
-    }
+url = "https://webscraper.io/test-sites/e-commerce/static/computers/laptops"
 
-    search_query = search_query.replace(' ', '+')
-    url = f'{base_url}/s?k={search_query}'
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
 
-    response = requests.get(url, headers=headers)
-    products_data = []  # List to store product information
+products = soup.find_all("div", class_="thumbnail")
 
-    if response.status_code == 200:
-        /* TYPE YOUR CODE HERE
+names = []
+prices = []
 
-    return sorted(products_data, key=lambda x: convert_price_to_float(x['Price']))
+for p in products:
+    title = p.find("a", class_="title").text.strip()
 
-search_query = input('Enter product to search on Amazon: ')
-products = get_amazon_products(search_query)
+    if query in title.lower():
+        price = p.find("h4", class_="price").text.strip()
+        desc = p.find("p", class_="description").text.strip()
+        rating = p.find("p", {"data-rating": True})["data-rating"]
+        review = p.find("span", itemprop="reviewCount").text.strip()
 
-# Displaying product data using a bar chart
-if products:  # Check if products list is not empty
-    product_names = [product['Product'][:30] if len(product['Product']) > 30 else product['Product'] for product in products]
-    product_prices = [convert_price_to_float(product['Price']) for product in products]
+        print("\nName:", title)
+        print("Price:", price)
+        print("Description:", desc)
+        print("Rating:", rating)
+        print("Reviews:", review)
 
-    plt.figure(figsize=(10, 6))
-    plt.barh(range(len(product_prices)), product_prices, color='skyblue')
-    plt.xlabel('Price')
-    plt.ylabel('Product')
-    plt.title(f'Products and their Prices on Amazon for {search_query.capitalize()} (Ascending Order)')
-    plt.yticks(range(len(product_prices)), product_names)  # Setting y-axis labels as shortened product names
+        names.append(title)
+        prices.append(float(price.replace("$", "")))
+
+print("\nTotal Products:", len(names))
+
+if names:
+    plt.bar(names, prices)
+    plt.xlabel("Product Name")
+    plt.ylabel("Price ($)")
+    plt.title("Product Price Comparison")
     plt.tight_layout()
     plt.show()
 else:
-    print('No products found.')
+    print("No products found")
+
 
 ```
 
 ### Output:
+<img width="638" height="315" alt="image" src="https://github.com/user-attachments/assets/1e8a69a6-a0e1-4e53-bcb9-a98d068731db" />
+
 
 ### Result:
+Hence ,performing Web Scraping on Amazon using (beautifulsoup) Python has been done successfully.
